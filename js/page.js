@@ -226,8 +226,11 @@ const Quotes = (function () {
       console.error("Error fetching/parsing JSON:", error);
     }
   };
+  // Used while the quotes are being fetched, or if fetching them failed
+  const fallback = { text: "Hov, hov pilfinger.", character: "Mandrillen" };
   let last = -1;
   const getRandom = function () {
+    if (!quotes || quotes.length === 0) return fallback;
     const i = Math.floor(Math.random() * quotes.length);
     last = i == last ? (i + 1) % quotes.length : i;
     return quotes[last];
