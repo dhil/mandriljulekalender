@@ -178,12 +178,32 @@ label:hover .door .front {
     -webkit-filter: blur(5px) brightness(0.6);
     filter: blur(5px) brightness(0.6);
 }
+/* Vinduerne ligger over lyskæden og snedriven, og intet skinner igennem */
+.modal {
+    z-index: 20;
+    background-color: transparent;
+}
 .modal-header {
     background-color: var(--berry);
 }
 .modal-content {
     background-color: var(--pine);
     color: var(--cream);
+}
+/* Låste achievements er dæmpede, men ikke gennemsigtige */
+.achievement-card.locked {
+    opacity: 1;
+    filter: none;
+    background: #e6dfd2;
+    color: #6f675b;
+}
+.achievement-card.locked .desc {
+    color: #7d7466;
+}
+.achievement-card.locked .badge {
+    background: #d8d0c1;
+    filter: grayscale(1);
+    opacity: 0.6;
 }
 
 /* På smalle skærme er mandrillen mindre, så kuglerne skal også være det */
