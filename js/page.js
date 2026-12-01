@@ -360,7 +360,7 @@ const Page = (function () {
     Achievements.trackDoorOpen({
       doorNumber: Calendar.doorAt($calendar, position),
       now: new Date(),
-      alreadyOpen: cell.checked,
+      alreadyOpen: response.tag === Door.Response.ALREADY_OPEN,
       wasOpenAction: response.tag === Door.Response.OPEN,
     });
 
