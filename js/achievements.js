@@ -196,6 +196,11 @@ const Achievements = (function () {
     trackVisit(); // registrér dagens besøg
   }
 
+  function reset() {
+    Cookie.forget(COOKIE_KEY);
+    state = defaultState();
+  }
+
   function unlock(id) {
     addUnlock(id);
   }
@@ -440,6 +445,7 @@ const Achievements = (function () {
 
   return {
     init,
+    reset,
     unlock,
     has,
     getAll,
