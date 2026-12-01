@@ -4,6 +4,8 @@
 const Snackbar = (function () {
   let snackbarTimeout = null;
   let updateProgressTimeout = null;
+  // Notifications waiting for the current one to disappear.
+  const queue = [];
   let snackbar = document.getElementById("snackbar");
   let snackbarProgress = document.getElementById("snackbar-progress");
   const fadeIn = function (target) {
@@ -49,9 +51,25 @@ const Snackbar = (function () {
     // Store timeout to cancel it if user is a child and spams the button
     snackbarTimeout = setTimeout(function () {
       fadeOut(snackbar);
+      // Show the next queued notification once this one has faded out
+      snackbarTimeout = setTimeout(showNext, 500);
     }, durationSeconds * 1000);
     return;
   };
-  return { notify: notify };
+  const showNext = function () {
+    snackbarTimeout = null;
+    if (queue.length > 0) notify(...queue.shift());
+  };
+  // Like `notify`, but waits for the current notification (if any) to
+  // finish instead of replacing it.
+  const enqueue = function (title, text, origin, durationSeconds) {
+    if (snackbarTimeout !== null) {
+      queue.push([title, text, origin, durationSeconds]);
+    } else {
+      notify(title, text, origin, durationSeconds);
+    }
+    return;
+  };
+  return { notify: notify, enqueue: enqueue };
 })();
 window.Snackbar = Snackbar;
