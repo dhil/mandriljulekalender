@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Grankrans til julemandril-1.png. viewBox svarer til billedets størrelse
-     (1528x1704), og cirklen følger skydeskiven (centrum 765,746), så
-     kransen ligger præcist, når begge skaleres med background-size: contain. -->
+     (1528x1704), og cirklen følger skydeskiven (centrum 762.5,789, radius
+     745, fundet ved at tilpasse en cirkel til skydeskivens kant), så kransen
+     ligger præcist, når begge skaleres med background-size: contain. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1528 1704">
-  <g fill="none" transform="translate(765 746)">
+  <g fill="none" transform="translate(762.5 789)">
     <!-- Granen -->
     <circle r="712" stroke="#1f5a3a" stroke-width="58" opacity="0.9"/>
     <!-- Grankviste -->
