@@ -88,7 +88,7 @@ const Achievements = (function () {
     {
       id: "thorCombo",
       title: "Thor Vitter Rynkemås Gourmet",
-      desc: "Åbn låge 7 og 8 i træk (and + nougat).",
+      desc: "Åbn låge 8 og 9 i træk (and + nougat).",
       icon: "🍗🍫",
     },
     {
@@ -309,9 +309,9 @@ const Achievements = (function () {
       }
       state.usage.lastDoorNumberOpened = doorNumber;
 
-      // thorCombo – 7 efterfulgt af 8
-      if (doorNumber === 8 && state._prevDoorWas7) addUnlock("thorCombo");
-      state._prevDoorWas7 = doorNumber === 7;
+      // thorCombo – 8 (juleand) efterfulgt af 9 (nougatpletter)
+      if (doorNumber === 9 && state._prevDoorWas8) addUnlock("thorCombo");
+      state._prevDoorWas8 = doorNumber === 8;
     }
     persist();
   }
