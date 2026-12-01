@@ -1,0 +1,224 @@
+/*
+ * "Hyggelig mandril-jul"
+ * Et lag oven på mandrilstyle.css. Mandrillen er stadig midtpunktet;
+ * omgivelserne bliver en lun vinternat med lyskæde, stearinlysglød og sne.
+ */
+:root {
+    --night-1: #0b1633;
+    --night-2: #16295a;
+    --ember: #ffb347;
+    --candle: #ffd98a;
+    --cream: #fff4e0;
+    --berry: #c8102e;
+    --pine: #1f5a3a;
+}
+
+body {
+    background:
+        /* Lun glød bag mandrillen, som fra et stearinlys */
+        radial-gradient(circle at 50% 48%, rgba(255, 179, 71, 0.35) 0, rgba(255, 179, 71, 0.12) 28%, transparent 55%),
+        /* Vinternat */
+        linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 70%, #23407a 100%);
+    background-attachment: fixed;
+    overflow: hidden;
+}
+
+/* Lyskæde langs toppen, med blink */
+body::before {
+    content: "";
+    position: fixed;
+    top: -6px;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: url(../images/festiveLights.svg) repeat-x 0 0 / auto 100%;
+    filter: drop-shadow(0 0 6px rgba(255, 217, 138, 0.8));
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Snedrive langs bunden */
+body::after {
+    content: "";
+    position: fixed;
+    left: -5%;
+    right: -5%;
+    bottom: -40px;
+    height: 110px;
+    background:
+        radial-gradient(ellipse 18% 60% at 8% 100%, #fff 60%, transparent 61%),
+        radial-gradient(ellipse 22% 70% at 30% 100%, #f2f6ff 60%, transparent 61%),
+        radial-gradient(ellipse 20% 55% at 55% 100%, #fff 60%, transparent 61%),
+        radial-gradient(ellipse 24% 75% at 80% 100%, #eef3ff 60%, transparent 61%),
+        radial-gradient(ellipse 16% 50% at 98% 100%, #fff 60%, transparent 61%);
+    filter: drop-shadow(0 -4px 10px rgba(180, 200, 255, 0.35));
+    pointer-events: none;
+    z-index: 4;
+}
+
+@keyframes twinkle {
+    from { filter: drop-shadow(0 0 3px rgba(255, 217, 138, 0.5)) brightness(0.9); }
+    to   { filter: drop-shadow(0 0 10px rgba(255, 217, 138, 1)) brightness(1.15); }
+}
+
+/* Mandrillen: en grankrans rundt om skydeskiven og varm glød.
+   Kransen er et baggrundslag med samme størrelse og placering som
+   mandrillen, så den altid følger skydeskiven. */
+.calendar-grid {
+    background:
+        url(../images/wreath.svg) no-repeat center center / contain,
+        url(../images/julemandril-1.png) no-repeat center center / contain;
+    filter: drop-shadow(0 0 40px rgba(255, 179, 71, 0.25));
+}
+
+/* Lågerne: cellen er gennemsigtig, så mandrillen står frit; tallet sidder
+   på en lille julekugle, der hænger i en snor fra toppen af cellen. */
+.door {
+    border: none;
+    color: var(--cream);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 179, 71, 0.6);
+}
+.door .front::before {
+    /* Snoren */
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: calc(50% - 1.1em);
+    background: linear-gradient(var(--candle), rgba(255, 217, 138, 0.3));
+}
+.door .front {
+    /* Kuglen tegnes som baggrund bag tallet: et glanspunkt og selve kuglen */
+    --bauble: var(--berry);
+    --bauble-edge: #7d0a1d;
+    font-size: 0.8em;
+    background:
+        radial-gradient(circle at 42% 40%, rgba(255, 255, 255, 0.55) 0 0.18em, transparent 0.32em),
+        radial-gradient(circle at 50% 50%, var(--bauble) 0 1.05em, var(--bauble-edge) 1.2em, transparent 1.25em);
+    transition: transform 200ms, filter 200ms;
+    transform-origin: 50% 0;
+}
+/* Hver tredje kugle er grøn, og hver tredje er guld */
+.door-2 .front, .door-5 .front, .door-8 .front, .door-11 .front,
+.door-14 .front, .door-17 .front, .door-20 .front, .door-23 .front {
+    --bauble: var(--pine);
+    --bauble-edge: #0f3322;
+}
+.door-3 .front, .door-6 .front, .door-9 .front, .door-12 .front,
+.door-15 .front, .door-18 .front, .door-21 .front, .door-24 .front {
+    --bauble: #d9a441;
+    --bauble-edge: #8a5f17;
+}
+label:hover .door {
+    border-color: transparent;
+}
+label:hover .door .front {
+    animation: swing 0.9s ease-in-out;
+    filter: brightness(1.2);
+}
+@keyframes swing {
+    0%, 100% { transform: rotate(0); }
+    30% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+}
+/* Åbnede låger: billedet får en varm glød */
+.door .back {
+    filter: drop-shadow(0 0 6px var(--candle)) drop-shadow(0 0 14px rgba(255, 179, 71, 0.6));
+}
+
+/* Dagens låge gløder som et stearinlys (klassen sættes af page.js) */
+.today .door .front {
+    animation: candle 1.8s ease-in-out infinite alternate;
+}
+@keyframes candle {
+    from { filter: drop-shadow(0 0 4px rgba(255, 179, 71, 0.6)); }
+    to   { filter: drop-shadow(0 0 16px rgba(255, 217, 138, 1)) brightness(1.15); }
+}
+
+/* Snackbar: et julekort i stedet for en grå bjælke */
+#snackbar {
+    background: var(--cream);
+    color: #3a1d0e;
+    margin: 64px auto 0;
+    max-width: 520px;
+    border-radius: 12px;
+    border-top: 6px solid var(--berry);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.snackbar-title-text {
+    font-family: 'Holtwood One SC', serif;
+    color: var(--berry);
+}
+#snackbar-progress {
+    max-width: 520px;
+    margin: 0 auto;
+    background: repeating-linear-gradient(45deg, var(--berry) 0 10px, #fff 10px 20px);
+    border-radius: 0 0 12px 12px;
+}
+
+/* Menuen: lun, mørk træplade */
+.menu-btn {
+    top: 52px;
+    color: var(--candle);
+    text-shadow: 0 0 8px rgba(255, 179, 71, 0.8);
+}
+.menu {
+    top: 86px;
+    background: rgba(58, 29, 14, 0.9);
+    border-radius: 0 10px 10px 0;
+}
+.menu a {
+    color: var(--cream);
+}
+
+/* Den samme varme palet i video- og achievement-vinduerne */
+.dialogIsOpen #calendar {
+    -webkit-filter: blur(5px) brightness(0.6);
+    filter: blur(5px) brightness(0.6);
+}
+/* Vinduerne ligger over lyskæden og snedriven, og intet skinner igennem */
+.modal {
+    z-index: 20;
+    background-color: transparent;
+}
+.modal-header {
+    background-color: var(--berry);
+}
+.modal-content {
+    background-color: var(--pine);
+    color: var(--cream);
+}
+/* Låste achievements er dæmpede, men ikke gennemsigtige */
+.achievement-card.locked {
+    opacity: 1;
+    filter: none;
+    background: #e6dfd2;
+    color: #6f675b;
+}
+.achievement-card.locked .desc {
+    color: #7d7466;
+}
+.achievement-card.locked .badge {
+    background: #d8d0c1;
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+/* På smalle skærme er mandrillen mindre, så kuglerne skal også være det */
+@media (max-width: 480px) {
+    .door .front {
+        font-size: 0.6em;
+    }
+    #snackbar {
+        margin: 44px 8px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    .today .door .front {
+        animation: none;
+    }
+}

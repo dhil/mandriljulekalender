@@ -203,6 +203,11 @@ const Door = (function () {
     let doorId = gridPosition + 1;
     doorN.setAttribute("id", "door-" + doorId);
     doorN.classList.add("door-" + doorNumber);
+    // Highlight the door that belongs to today
+    let today = new Date();
+    if (today.getMonth() === 11 && today.getDate() === doorNumber) {
+      doorN.classList.add("today");
+    }
     doorN.appendChild(label);
     return doorN;
   };
