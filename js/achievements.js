@@ -160,7 +160,7 @@ const Achievements = (function () {
   function notifyUnlock(def) {
     if (!def) return;
 
-    Snackbar.notify(
+    Snackbar.enqueue(
       "Achievement Opnået",
       `Du har låst op for: “${def.title}”`,
       "Mandrillen",
