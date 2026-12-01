@@ -352,6 +352,7 @@ const Page = (function () {
         // Display notification
         const quote = Quotes.getRandom();
         Snackbar.notify("Denne låge må ikke åbnes endnu!", quote.text, quote.character, 8);
+        Achievements.trackTooEarlyAttempt();
         break;
       default:
         throw "Unrecognised door response";
