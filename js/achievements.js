@@ -1,4 +1,5 @@
 "use strict";
+/* global Cookie, Snackbar */
 
 /**
  * Achievements
@@ -88,7 +89,7 @@ const Achievements = (function () {
     {
       id: "thorCombo",
       title: "Thor Vitter Rynkemås Gourmet",
-      desc: "Åbn låge 7 og 8 i træk (and + nougat).",
+      desc: "Åbn låge 8 og 9 i træk (and + nougat).",
       icon: "🍗🍫",
     },
     {
@@ -174,7 +175,7 @@ const Achievements = (function () {
   function notifyUnlock(def) {
     if (!def) return;
 
-    Snackbar.notify(
+    Snackbar.enqueue(
       "Achievement Opnået",
       `Du har låst op for: “${def.title}”`,
       "Mandrillen",
@@ -197,7 +198,7 @@ const Achievements = (function () {
       if (!state.unlocked.includes("grandMaster")) {
         state.unlocked.push("grandMaster");
         persist();
-        notifyUnlock(DEF_BY_ID["grandMaster"]);
+        notifyUnlock(DEF_BY_ID.grandMaster);
       }
     }
     return true;
@@ -311,30 +312,31 @@ const Achievements = (function () {
     if (wasOpenAction) all25(doorNumber);
 
     // repeatSameDoor – klik på allerede åben låge (brug Page’s ALREADY_OPEN case)
-    if (alreadyOpen) {
-      // hvis samme låge klikkes flere gange i træk
-      if (state.usage.lastDoorClicked === doorNumber) {
-        addUnlock("repeatSameDoor");
+    // hvis samme låge klikkes flere gange i træk
+    if (alreadyOpen && state.usage.lastDoorClicked === doorNumber) {
+      addUnlock("repeatSameDoor");
+    }
+    state.usage.lastDoorClicked = alreadyOpen ? doorNumber : null;
+
+    // De resterende achievements handler om rækkefølgen, lågerne
+    // faktisk åbnes i, så klik der ikke åbner en låge tæller ikke med.
+    if (wasOpenAction) {
+      // misorder10 – heuristik: hvis man åbner en låge med et nummer,
+      // der er > 1 højere end sidst åbnede nummer, tæller vi som “forkert”
+      if (
+        state.usage.lastDoorNumberOpened != null &&
+        doorNumber > state.usage.lastDoorNumberOpened + 1
+      ) {
+        state.counters.misorders += 1;
+        if (state.counters.misorders >= 10) addUnlock("misorder10");
       }
-      state.usage.lastDoorClicked = doorNumber;
-      persist();
-    }
+      state.usage.lastDoorNumberOpened = doorNumber;
 
-    // misorder10 – heuristik: hvis man åbner en låge med et nummer,
-    // der er > 1 højere end sidst åbnede nummer, tæller vi som “forkert”
-    if (
-      state.usage.lastDoorNumberOpened != null &&
-      doorNumber > state.usage.lastDoorNumberOpened + 1
-    ) {
-      state.counters.misorders += 1;
-      persist();
-      if (state.counters.misorders >= 10) addUnlock("misorder10");
+      // thorCombo – 8 (juleand) efterfulgt af 9 (nougatpletter)
+      if (doorNumber === 9 && state._prevDoorWas8) addUnlock("thorCombo");
+      state._prevDoorWas8 = doorNumber === 8;
     }
-    state.usage.lastDoorNumberOpened = doorNumber;
-
-    // thorCombo – 7 efterfulgt af 8
-    if (doorNumber === 8 && state._prevDoorWas7) addUnlock("thorCombo");
-    state._prevDoorWas7 = doorNumber === 7;
+    persist();
   }
 
   // --- Modal ---

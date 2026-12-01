@@ -1,3 +1,6 @@
+"use strict";
+/* global $development, Achievements, Cookie, Options, Snackbar */
+
 // Calendar, Door, Quotes, and Page logic
 const $stateName = "calendarState";
 let $calendar = null;
@@ -223,8 +226,11 @@ const Quotes = (function () {
       console.error("Error fetching/parsing JSON:", error);
     }
   };
+  // Used while the quotes are being fetched, or if fetching them failed
+  const fallback = { text: "Hov, hov pilfinger.", character: "Mandrillen" };
   let last = -1;
   const getRandom = function () {
+    if (!quotes || quotes.length === 0) return fallback;
     const i = Math.floor(Math.random() * quotes.length);
     last = i == last ? (i + 1) % quotes.length : i;
     return quotes[last];
@@ -314,7 +320,7 @@ const Page = (function () {
         "dialogIsOpen",
         ""
       );
-      Achievements.trackVideoClosed(videoId, true)
+      Achievements.trackVideoClosed(videoId, true);
       unfreeze();
     };
     closeButton.onclick = closeModal;
@@ -329,7 +335,7 @@ const Page = (function () {
       }
     };
     modal.style.display = "block";
-    Achievements.trackVideoShown(videoId)
+    Achievements.trackVideoShown(videoId);
   }
   const openDoor = function (cell, position) {
     cell.checked = Calendar.isOpen($calendar, position); // inhibit the event
@@ -352,6 +358,7 @@ const Page = (function () {
         // Display notification
         const quote = Quotes.getRandom();
         Snackbar.notify("Denne låge må ikke åbnes endnu!", quote.text, quote.character, 8);
+        Achievements.trackTooEarlyAttempt();
         break;
       default:
         throw "Unrecognised door response";
@@ -360,7 +367,7 @@ const Page = (function () {
     Achievements.trackDoorOpen({
       doorNumber: Calendar.doorAt($calendar, position),
       now: new Date(),
-      alreadyOpen: cell.checked,
+      alreadyOpen: response.tag === Door.Response.ALREADY_OPEN,
       wasOpenAction: response.tag === Door.Response.OPEN,
     });
 

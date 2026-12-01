@@ -3,10 +3,10 @@ name: Mandril integration!
 on:
   pull_request:
     branches: master
-    paths: [ js/** ]
+    paths: [ js/**, .github/workflows/ci.yml ]
   push:
     branches: [master]
-    paths: [ js/** ]
+    paths: [ js/**, .github/workflows/ci.yml ]
   schedule:
     # Prime the caches every Monday
     - cron: 0 1 * * MON
@@ -16,18 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Setup NPM
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
-          node-version: '16'
+          node-version: '22'
 
       - name: Install jshint
         run: npm install jshint
 
-      - name: JSHint mandril.js
-        run: npm exec jshint -- --config js/jshint.config.json --show-non-errors js/mandril.js
-
-      - name: JSHint snow.js
-        run: npm exec jshint -- --config js/jshint.config.json --show-non-errors js/snow.js
+      - name: JSHint
+        run: npm exec jshint -- --config js/jshint.config.json --show-non-errors js/*.js
