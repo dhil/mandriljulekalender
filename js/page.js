@@ -235,6 +235,37 @@ const Quotes = (function () {
   return { load: load, getRandom: getRandom };
 })();
 
+// YouTube IFrame Player API, loaded on first use
+const YouTube = (function () {
+  let ready = null;
+  const load = function () {
+    if (ready === null) {
+      ready = new Promise(function (resolve) {
+        if (window.YT && window.YT.Player) return resolve();
+        window.onYouTubeIframeAPIReady = resolve;
+        let script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(script);
+      });
+    }
+    return ready;
+  };
+  // Calls `callback` when the video in `iframe` has played to the end.
+  const onEnded = function (iframe, callback) {
+    load().then(function () {
+      if (!iframe.isConnected) return; // The player was closed meanwhile
+      new window.YT.Player(iframe, {
+        events: {
+          onStateChange: function (event) {
+            if (event.data === window.YT.PlayerState.ENDED) callback();
+          },
+        },
+      });
+    });
+  };
+  return { onEnded: onEnded };
+})();
+
 // Page view & controller
 const Page = (function () {
   const render = function () {
@@ -305,8 +336,12 @@ const Page = (function () {
       description +
       '</p><iframe class="embedded-player" src="https://www.youtube.com/embed/' +
       videoId +
-      '" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-    
+      '?enablejsapi=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    let fullyWatched = false;
+    YouTube.onEnded(modalBody.querySelector("iframe"), function () {
+      fullyWatched = true;
+    });
+
     document.getElementById("video-title").innerHTML = "Afsnit " + episode;
     // When the user clicks on <span> (x), close the modal
     let closeModal = function () {
@@ -317,7 +352,7 @@ const Page = (function () {
         "dialogIsOpen",
         ""
       );
-      Achievements.trackVideoClosed(videoId, true);
+      Achievements.trackVideoClosed(videoId, fullyWatched);
       unfreeze();
     };
     closeButton.onclick = closeModal;
