@@ -5,7 +5,8 @@
  * Achievements
  */
 const Achievements = (function () {
-  const COOKIE_KEY = "achievementsState";
+  const STORAGE_KEY = "achievementsState";
+  const COOKIE_KEY = "achievementsState"; // Kun til migrering
   let resetDate = null;
 
   // --- Definitions ---
@@ -135,12 +136,23 @@ const Achievements = (function () {
     return state;
   }
 
+  // State gemmes i localStorage. Tidligere lå den i en cookie, men
+  // efter en sæsons brug blev den større end browserens grænse på 4 KB
+  // for cookies, hvorefter den stille og roligt blev smidt væk.
   function load() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (stored && stored.expires > Date.now()) return stored.state;
+    } catch (_e) {
+      /* ignore */
+    }
+    // Migrér state fra den gamle cookie (dobbelt URI-encodet).
     try {
       if (Cookie.has(COOKIE_KEY)) {
         const raw = Cookie.get(COOKIE_KEY);
+        Cookie.forget(COOKIE_KEY);
         const parsed = JSON.parse(decodeURIComponent(raw));
-        return parsed || defaultState();
+        if (parsed) return parsed;
       }
     } catch (_e) {
       /* ignore */
@@ -149,12 +161,14 @@ const Achievements = (function () {
   }
 
   function persist() {
-    let expire = new Date(resetDate);
-    Cookie.set(
-      COOKIE_KEY,
-      encodeURIComponent(JSON.stringify(state)),
-      expire.toUTCString()
-    );
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ expires: new Date(resetDate).getTime(), state })
+      );
+    } catch (_e) {
+      /* localStorage er ikke tilgængelig, fx i privat browsing */
+    }
   }
 
   // --- Utils ---
@@ -198,7 +212,11 @@ const Achievements = (function () {
   }
 
   function reset() {
-    Cookie.forget(COOKIE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_e) {
+      /* ignore */
+    }
     state = defaultState();
   }
 
