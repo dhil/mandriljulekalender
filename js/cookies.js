@@ -1,3 +1,5 @@
+"use strict";
+
 // Cookie handling
 const Cookie = (function () {
   const get = function (name) {
