@@ -1,3 +1,6 @@
+"use strict";
+/* global $development, Achievements, Cookie, Options, Snackbar */
+
 // Calendar, Door, Quotes, and Page logic
 const $stateName = "calendarState";
 let $calendar = null;
@@ -314,7 +317,7 @@ const Page = (function () {
         "dialogIsOpen",
         ""
       );
-      Achievements.trackVideoClosed(videoId, true)
+      Achievements.trackVideoClosed(videoId, true);
       unfreeze();
     };
     closeButton.onclick = closeModal;
@@ -329,7 +332,7 @@ const Page = (function () {
       }
     };
     modal.style.display = "block";
-    Achievements.trackVideoShown(videoId)
+    Achievements.trackVideoShown(videoId);
   }
   const openDoor = function (cell, position) {
     cell.checked = Calendar.isOpen($calendar, position); // inhibit the event

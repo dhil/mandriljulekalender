@@ -1,4 +1,5 @@
 "use strict";
+/* global Cookie, Snackbar */
 
 /**
  * Achievements
@@ -183,7 +184,7 @@ const Achievements = (function () {
       if (!state.unlocked.includes("grandMaster")) {
         state.unlocked.push("grandMaster");
         persist();
-        notifyUnlock(DEF_BY_ID["grandMaster"]);
+        notifyUnlock(DEF_BY_ID.grandMaster);
       }
     }
     return true;
