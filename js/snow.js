@@ -2,7 +2,7 @@
 
 // Snow animation namespace.
 const Snow = (function() {
-    const MAX_SNOWFLAKES = 1000|0;
+    const MAX_SNOWFLAKES = 600|0;
     let $SNOWFLAKES = new Float32Array(6 * MAX_SNOWFLAKES);
     let $CANVAS = null;
     let $CONTEXT = null;
@@ -38,17 +38,19 @@ const Snow = (function() {
     // a single typed array:
     // Float32Array(6 * MAX_SNOWFLAKES) // [0,...,5,...,i,...,i+5,...,MAX_SNOWFLAKES-1] stores x, y, vx, vy, r, opacity in order.
 
-    function snowflakeReset(i, width, height) {
-        // x
-        $SNOWFLAKES[i] = Math.random() * width;
-        // y
-        $SNOWFLAKES[i+1] = Math.random() * -height;
-        // vx
-        $SNOWFLAKES[i+2] = 0.5 - Math.random();
-        // vy
-        $SNOWFLAKES[i+3] = 1.0 + Math.random() * 3.0;
+    // Velocities are in pixels per second, so the snow falls at the
+    // same calm pace regardless of the screen's refresh rate.
+    function snowflakeReset(i, width, height, anywhere) {
         // r
         $SNOWFLAKES[i+4] = 1.0 + Math.random() * 2.0;
+        // x
+        $SNOWFLAKES[i] = Math.random() * width;
+        // y: anywhere on screen when (re)starting, otherwise just above it
+        $SNOWFLAKES[i+1] = anywhere ? Math.random() * height : -$SNOWFLAKES[i+4];
+        // vx
+        $SNOWFLAKES[i+2] = (Math.random() - 0.5) * 12.0;
+        // vy: larger flakes fall a little faster
+        $SNOWFLAKES[i+3] = 18.0 + Math.random() * 22.0 + $SNOWFLAKES[i+4] * 6.0;
         // opacity
         $SNOWFLAKES[i+5] = 0.5 + Math.random() * 0.5;
     }
@@ -58,17 +60,24 @@ const Snow = (function() {
         const height = $CANVAS.height;
         $CONTEXT.clearRect(0, 0, width, height);
         for (let i = 0|0; i < $SNOWFLAKES.length; i += 6) {
-            snowflakeReset(i, width, height);
+            snowflakeReset(i, width, height, true);
         }
     }
 
+    let LAST_UPDATE = null;
     function updateScreen() {
+        const now = performance.now();
+        // Seconds since the last frame; capped so the snow doesn't jump
+        // after the tab has been in the background.
+        const dt = LAST_UPDATE === null ? 0 : Math.min((now - LAST_UPDATE) / 1000, 0.1);
+        LAST_UPDATE = now;
+        const t = now / 1000;
         for (let i = 0|0; i < $SNOWFLAKES.length; i += 6) {
-            // Update x += vx
-            $SNOWFLAKES[i] += $SNOWFLAKES[i+2];
-            // Update y += vy
-            $SNOWFLAKES[i+1] += $SNOWFLAKES[i+3];
-            if ($SNOWFLAKES[i+1] > $CANVAS.height) snowflakeReset(i, $CANVAS.width, $CANVAS.height);
+            // Drift sideways, with a gentle sway that differs per flake
+            $SNOWFLAKES[i] += ($SNOWFLAKES[i+2] + Math.sin(t * 0.8 + i) * 10.0) * dt;
+            // Fall
+            $SNOWFLAKES[i+1] += $SNOWFLAKES[i+3] * dt;
+            if ($SNOWFLAKES[i+1] > $CANVAS.height) snowflakeReset(i, $CANVAS.width, $CANVAS.height, false);
         }
     }
 
