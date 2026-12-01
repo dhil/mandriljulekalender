@@ -1,3 +1,5 @@
+"use strict";
+
 // Snackbar/notification logic
 const Snackbar = (function () {
   let snackbarTimeout = null;

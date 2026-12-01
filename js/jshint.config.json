@@ -15,10 +15,5 @@
     "asi": false,
     "evil": false,
     "funcscope": false,
-    "laxcomma": true,
-
-    // Global variables whitelist
-    "globals": {
-        "Snow": true
-    }
+    "laxcomma": true
 }
