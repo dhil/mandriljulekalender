@@ -226,8 +226,11 @@ const Quotes = (function () {
       console.error("Error fetching/parsing JSON:", error);
     }
   };
+  // Used while the quotes are being fetched, or if fetching them failed
+  const fallback = { text: "Hov, hov pilfinger.", character: "Mandrillen" };
   let last = -1;
   const getRandom = function () {
+    if (!quotes || quotes.length === 0) return fallback;
     const i = Math.floor(Math.random() * quotes.length);
     last = i == last ? (i + 1) % quotes.length : i;
     return quotes[last];
@@ -390,6 +393,7 @@ const Page = (function () {
         // Display notification
         const quote = Quotes.getRandom();
         Snackbar.notify("Denne låge må ikke åbnes endnu!", quote.text, quote.character, 8);
+        Achievements.trackTooEarlyAttempt();
         break;
       default:
         throw "Unrecognised door response";
@@ -398,7 +402,7 @@ const Page = (function () {
     Achievements.trackDoorOpen({
       doorNumber: Calendar.doorAt($calendar, position),
       now: new Date(),
-      alreadyOpen: cell.checked,
+      alreadyOpen: response.tag === Door.Response.ALREADY_OPEN,
       wasOpenAction: response.tag === Door.Response.OPEN,
     });
 
