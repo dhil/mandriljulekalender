@@ -1,3 +1,6 @@
+"use strict";
+/* global Achievements, Snow */
+
 // Menu and options logic
 const Options = (function () {
   const menu = document.getElementById("menu");
