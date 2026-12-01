@@ -7,7 +7,7 @@ const Snackbar = (function () {
   let snackbar = document.getElementById("snackbar");
   let snackbarProgress = document.getElementById("snackbar-progress");
   const fadeIn = function (target) {
-    target.style.opacity = 0.85;
+    target.style.opacity = 1;
     return;
   };
   const fadeOut = function (target) {
